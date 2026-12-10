@@ -10,7 +10,7 @@ export default defineConfig({
 	
 	site: 'https://pygirlsclub.github.io',
   	base: '/PYBlog',
-	
+	integrations: [mdx(), sitemap()],
 	fonts: [
 		{
 			provider: fontProviders.local(),
