@@ -1,18 +1,20 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+
+const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <header>
 	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
-		</h2>
+		<h2><a href={`${caminhoBase}/`}>{SITE_TITLE}</a></h2>
 		<div class="internal-links">
-			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
+			<HeaderLink href={`${caminhoBase}/`}>Home</HeaderLink>
+			<HeaderLink href={`${caminhoBase}/blog`}>Blog</HeaderLink>
+			<HeaderLink href={`${caminhoBase}/about`}>About</HeaderLink>
 		</div>
+
+		(aqui continua o que já existia: social-links, </nav>, </header> e o <style>)
 		<div class="social-links">
 			<a href="https://m.webtoo.ls/@astro" target="_blank">
 				<span class="sr-only">Follow Astro on Mastodon</span>
