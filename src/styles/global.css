@@ -1,9 +1,9 @@
-/*
+@import '@fontsource/press-start-2p';/*
   The CSS in this style tag is based off of Bear Blog's default CSS.
   https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
   License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
  */
-@import '@fontsource/orbitron/900.css';
+
 :root {
 	--roxo-escuro: #4a1280;
 	--roxo-vivo: #9b3fd6;
@@ -150,15 +150,15 @@ hr {
 	clip-path: inset(50%);
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
-	.titulo-apresentacao {
-	font-family: 'Orbitron', sans-serif;
-	font-weight: 900;
-	font-style: italic;
-	font-size: clamp(3rem, 12vw, 8rem);
+}
+
+.titulo-apresentacao {
+	font-family: 'Press Start 2P', monospace;
+	font-weight: 400;
+	font-size: clamp(1.5rem, 7vw, 4rem);
 	text-align: center;
 	color: white;
 	text-shadow:
-		3px 3px 0 #ff1493,
-		-3px -3px 0 #00e5ff;
-}
+		4px 4px 0 #ff1493,
+		-4px -4px 0 #00e5ff;
 }
