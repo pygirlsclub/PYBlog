@@ -162,3 +162,30 @@ hr {
 		4px 4px 0 #ff1493,
 		-4px -4px 0 #00e5ff;
 }
+/* imagens e vídeos nunca passam da largura da tela */
+img,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+/* blocos de código rolam para o lado em vez de estourar a tela */
+pre {
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+/* tabelas largas rolam para o lado */
+table {
+	display: block;
+	overflow-x: auto;
+}
+
+/* texto quebra em vez de empurrar a página */
+p,
+li,
+h1,
+h2,
+h3 {
+	overflow-wrap: break-word;
+}
