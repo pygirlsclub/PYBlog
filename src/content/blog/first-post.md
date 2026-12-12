@@ -1,7 +1,8 @@
+
 ---
-title: 'O que é uma variável?'
-description: 'Saiba o que é uma variável'
-pubDate: 'Jul 08 2022'
-heroImage: '../../assets/blog-placeholder-3.jpg'
+title: "Bem-vinda ao PYBlog"
+description: "O primeiro post do PyGirls Club."
+pubDate: 2026-12-11
+heroImage: '../../assets/imagens/foto-primeiro-post.png'
 ---
 Uma variável guarda um valor, assim como uma gaveta guarda alguma coisa importante para usar depois. 

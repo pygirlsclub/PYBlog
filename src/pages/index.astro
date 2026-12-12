@@ -1,19 +1,182 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import bannerPygirls from '../assets/imagens/banner-pygirls.jpg';
+
+const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+const quantidadeNaHome = 6;
+
+const todosOsPosts = await getCollection('blog');
+const postsRecentes = todosOsPosts
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, quantidadeNaHome);
 ---
 
 <!doctype html>
 <html lang="pt-BR">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.destaque {
+				width: 100%;
+				border-radius: 16px;
+				overflow: hidden;
+				box-shadow: 0 8px 30px rgba(74, 18, 128, 0.4);
+			}
+			.destaque :global(img) {
+				width: 100%;
+				height: auto;
+				display: block;
+			}
+
+			.titulo-secao {
+				margin: 2.5rem 0 1rem;
+				text-align: center;
+				font-size: clamp(1.2rem, 4vw, 1.8rem);
+				color: white;
+				text-shadow: 2px 2px 0 #ff1493, -2px -2px 0 #00e5ff;
+			}
+
+			.grade-posts {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+				gap: 1.25rem;
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+
+			.cartao {
+				display: block;
+				text-decoration: none;
+				border-radius: 18px;
+				overflow: hidden;
+				background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+				backdrop-filter: blur(10px);
+				-webkit-backdrop-filter: blur(10px);
+				border: 1.5px solid rgba(255, 255, 255, 0.7);
+				box-shadow: 0 0 0 1px rgba(255, 20, 147, 0.3), 0 6px 20px rgba(0, 229, 255, 0.25);
+				transition: transform 0.2s ease, box-shadow 0.2s ease;
+			}
+			.cartao:hover {
+				transform: translateY(-4px);
+				box-shadow: 0 0 0 1px rgba(255, 20, 147, 0.7), 0 10px 28px rgba(0, 229, 255, 0.55);
+			}
+
+			.foto {
+				aspect-ratio: 16 / 10;
+				width: 100%;
+				overflow: hidden;
+			}
+			.foto :global(img) {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				display: block;
+			}
+			.foto-vazia {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: linear-gradient(135deg, #9b3fd6, #ff1493, #00bfe0);
+				color: white;
+				font-family: 'Orbitron', sans-serif;
+				font-weight: 900;
+				font-size: 2rem;
+			}
+
+			.texto {
+				padding: 0.9rem 1rem 1.1rem;
+			}
+			.texto h3 {
+				margin: 0 0 0.3rem;
+				font-size: 1rem;
+				color: #1a1a2e;
+				line-height: 1.25;
+			}
+			.texto .data {
+				margin: 0;
+				font-size: 0.85rem;
+				color: #4a1280;
+			}
+
+			.ver-todos {
+				display: block;
+				width: fit-content;
+				margin: 1.5rem auto 0;
+				padding: 0.6rem 1.4rem;
+				border-radius: 999px;
+				font-family: 'Orbitron', sans-serif;
+				font-weight: 700;
+				font-size: 0.8rem;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				text-decoration: none;
+				color: white;
+				background: linear-gradient(90deg, #ff1493, #00bfe0);
+				box-shadow: 0 0 16px rgba(255, 20, 147, 0.5);
+			}
+
+			.sem-posts {
+				text-align: center;
+				color: white;
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1 class="titulo-apresentacao">PYBlog&gt;&gt;</h1>
+			<h1 class="sr-only">PYBlog</h1>
+			<div class="destaque">
+				<Image
+					src={bannerPygirls}
+					alt="PyGirls Club: seu lugar na tecnologia começa aqui"
+					widths={[480, 800, 1200]}
+					sizes="(max-width: 720px) 100vw, 960px"
+					loading="eager"
+				/>
+			</div>
+
+			<h2 class="titulo-secao">Posts recentes</h2>
+
+			{postsRecentes.length === 0 ? (
+				<p class="sem-posts">Os primeiros posts chegam em breve.</p>
+			) : (
+				<ul class="grade-posts">
+					{postsRecentes.map((post) => (
+						<li>
+							<a class="cartao" href={`${caminhoBase}/blog/${post.id}/`}>
+								{post.data.heroImage ? (
+									<div class="foto">
+										<Image
+											src={post.data.heroImage}
+											alt=""
+											width={600}
+											height={375}
+											loading="lazy"
+										/>
+									</div>
+								) : (
+									<div class="foto foto-vazia">&gt;&gt;</div>
+								)}
+								<div class="texto">
+									<h3>{post.data.title}</h3>
+									<p class="data">
+										<FormattedDate date={post.data.pubDate} />
+									</p>
+								</div>
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
+
+			<a class="ver-todos" href={`${caminhoBase}/blog/`}>Ver todos os posts</a>
 		</main>
 		<Footer />
 	</body>
