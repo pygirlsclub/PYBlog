@@ -5,6 +5,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PainelPastas from '../components/PainelPastas.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import bannerPygirls from '../assets/imagens/banner-pygirls.jpg';
 
@@ -22,6 +23,21 @@ const postsRecentes = todosOsPosts
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
+			.pagina {
+	display: grid;
+	grid-template-columns: 270px minmax(0, 1fr);
+	gap: 1.5rem;
+	width: min(var(--largura-pagina), calc(100% - 1.5rem));
+	margin: 1.5rem auto 0;
+	align-items: start;
+}
+			.pagina main {
+				width: 100%;
+				max-width: none;
+				margin: 0;
+				padding: 0;
+			}
+
 			.destaque {
 				width: 100%;
 				border-radius: 16px;
@@ -44,7 +60,7 @@ const postsRecentes = todosOsPosts
 
 			.grade-posts {
 				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+				grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 				gap: 1.25rem;
 				list-style: none;
 				margin: 0;
@@ -126,58 +142,67 @@ const postsRecentes = todosOsPosts
 				text-align: center;
 				color: white;
 			}
+
+			@media (max-width: 900px) {
+				.pagina {
+					grid-template-columns: 1fr;
+				}
+			}
 		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<h1 class="sr-only">PYBlog</h1>
-			<div class="destaque">
-				<Image
-					src={bannerPygirls}
-					alt="PyGirls Club: seu lugar na tecnologia começa aqui"
-					widths={[480, 800, 1200]}
-					sizes="(max-width: 720px) 100vw, 960px"
-					loading="eager"
-				/>
-			</div>
+		<div class="pagina">
+			<PainelPastas />
+			<main>
+				<h1 class="sr-only">PYBlog</h1>
+				<div class="destaque">
+					<Image
+						src={bannerPygirls}
+						alt="PyGirls Club: seu lugar na tecnologia começa aqui"
+						widths={[480, 800, 1200]}
+						sizes="(max-width: 720px) 100vw, 760px"
+						loading="eager"
+					/>
+				</div>
 
-			<h2 class="titulo-secao">Posts recentes</h2>
+				<h2 class="titulo-secao">Posts recentes</h2>
 
-			{postsRecentes.length === 0 ? (
-				<p class="sem-posts">Os primeiros posts chegam em breve.</p>
-			) : (
-				<ul class="grade-posts">
-					{postsRecentes.map((post) => (
-						<li>
-							<a class="cartao" href={`${caminhoBase}/blog/${post.id}/`}>
-								{post.data.heroImage ? (
-									<div class="foto">
-										<Image
-											src={post.data.heroImage}
-											alt=""
-											width={600}
-											height={375}
-											loading="lazy"
-										/>
+				{postsRecentes.length === 0 ? (
+					<p class="sem-posts">Os primeiros posts chegam em breve.</p>
+				) : (
+					<ul class="grade-posts">
+						{postsRecentes.map((post) => (
+							<li>
+								<a class="cartao" href={`${caminhoBase}/blog/${post.id}/`}>
+									{post.data.heroImage ? (
+										<div class="foto">
+											<Image
+												src={post.data.heroImage}
+												alt=""
+												width={600}
+												height={375}
+												loading="lazy"
+											/>
+										</div>
+									) : (
+										<div class="foto foto-vazia">&gt;&gt;</div>
+									)}
+									<div class="texto">
+										<h3>{post.data.title}</h3>
+										<p class="data">
+											<FormattedDate date={post.data.pubDate} />
+										</p>
 									</div>
-								) : (
-									<div class="foto foto-vazia">&gt;&gt;</div>
-								)}
-								<div class="texto">
-									<h3>{post.data.title}</h3>
-									<p class="data">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</div>
-							</a>
-						</li>
-					))}
-				</ul>
-			)}
+								</a>
+							</li>
+						))}
+					</ul>
+				)}
 
-			<a class="ver-todos" href={`${caminhoBase}/blog/`}>Ver todos os posts</a>
-		</main>
+				<a class="ver-todos" href={`${caminhoBase}/blog/`}>Ver todos os posts</a>
+			</main>
+		</div>
 		<Footer />
 	</body>
 </html>
