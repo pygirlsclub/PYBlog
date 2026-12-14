@@ -1,6 +1,9 @@
-@import '@fontsource/press-start-2p';
 @import '@fontsource/orbitron/700.css';
-@import '@fontsource/orbitron/900.css';/*
+@import '@fontsource/orbitron/900.css';
+@import '@fontsource/exo-2/400.css';
+@import '@fontsource/exo-2/400-italic.css';
+@import '@fontsource/exo-2/600.css';
+/*
   The CSS in this style tag is based off of Bear Blog's default CSS.
   https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
   License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
@@ -200,4 +203,20 @@ h1,
 h2,
 h3 {
 	overflow-wrap: break-word;
+}
+:root {
+	--fonte-texto: 'Exo 2', sans-serif;
+	--fonte-titulos: 'Orbitron', sans-serif;
+	--cor-texto: #2a1450;
+	--cor-texto-suave: #6b4a8a;
+}
+
+body {
+	font-family: var(--fonte-texto);
+	color: var(--cor-texto);
+}
+
+strong,
+b {
+	font-weight: 600;
 }

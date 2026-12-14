@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
@@ -11,71 +11,196 @@ type Props = CollectionEntry<'blog'>['data'];
 const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR">
 	<head>
 		<BaseHead title={title} description={description} />
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
+			.area-post {
+				width: min(var(--largura-pagina), calc(100% - 1.5rem));
+				max-width: none;
+				margin: 1.5rem auto 0;
+				padding: 0;
 			}
-			.hero-image {
-				width: 100%;
+
+			.janela-post {
+				border-radius: 14px;
+				overflow: hidden;
+				background: rgba(255, 255, 255, 0.82);
+				backdrop-filter: blur(12px) saturate(160%);
+				-webkit-backdrop-filter: blur(12px) saturate(160%);
+				border: 1.5px solid rgba(255, 255, 255, 0.9);
+				box-shadow:
+					0 0 0 1px rgba(255, 20, 147, 0.35),
+					0 8px 28px rgba(0, 229, 255, 0.3);
 			}
-			.hero-image img {
+
+			.barra-titulo {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0.5rem 0.8rem;
+				background: linear-gradient(90deg, #ff1493, #9b3fd6, #00bfe0);
+			}
+			.rotulo {
+				font-family: 'Orbitron', sans-serif;
+				font-weight: 900;
+				font-size: 0.8rem;
+				letter-spacing: 0.15em;
+				color: white;
+				text-shadow: 1px 1px 0 rgba(74, 18, 128, 0.6);
+			}
+			.botoes {
+				display: flex;
+				gap: 5px;
+			}
+			.botoes i {
+				width: 11px;
+				height: 11px;
+				border-radius: 50%;
+				background: rgba(255, 255, 255, 0.85);
+				box-shadow: inset 0 -2px 0 rgba(74, 18, 128, 0.35);
+			}
+
+			.capa :global(img) {
 				display: block;
-				margin: 0 auto;
+				width: 100%;
+				aspect-ratio: 2 / 1;
+				object-fit: cover;
+				border-bottom: 2px solid #ff1493;
+			}
+
+			.conteudo {
+				padding: 1.5rem 1.25rem 2rem;
+			}
+
+			.cabecalho-post {
+				max-width: 72ch;
+				margin: 0 auto 1.5rem;
+				padding-bottom: 1rem;
+				border-bottom: 2px dashed rgba(255, 20, 147, 0.5);
+			}
+			.texto-post {
+	max-width: 72ch;
+	margin: 0 auto;
+	font-family: var(--fonte-texto);
+	font-size: 1.05rem;
+	line-height: 1.75;
+	color: var(--cor-texto);
+}
+			.cabecalho-post h1 {
+				margin: 0;
+				font-family: 'Orbitron', sans-serif;
+				font-weight: 900;
+				font-size: clamp(1.5rem, 5vw, 2.6rem);
+				line-height: 1.15;
+				color: #4a1280;
+				text-shadow: 2px 2px 0 #ff9ad5;
+			}
+
+			.texto-post {
+	max-width: 72ch;
+	margin: 0 auto;
+	font-family: var(--fonte-texto);
+	font-size: 1.05rem;
+	line-height: 1.75;
+	color: var(--cor-texto);
+}
+
+			/* o texto vem do Markdown e é inserido pelo <slot />,
+			   por isso estas regras precisam de :global */
+			.texto-post :global(h2),
+			.texto-post :global(h3) {
+				font-family: 'Orbitron', sans-serif;
+				color: #4a1280;
+				line-height: 1.25;
+				margin: 2rem 0 0.75rem;
+			}
+			.texto-post :global(a) {
+				color: #c2006e;
+				text-decoration: underline;
+				text-decoration-color: #00bfe0;
+				text-underline-offset: 3px;
+			}
+			.texto-post :global(a:hover) {
+				color: #4a1280;
+			}
+			.texto-post :global(blockquote) {
+				margin: 1.25rem 0;
+				padding: 0.5rem 1rem;
+				border-left: 4px solid #ff1493;
+				background: rgba(255, 20, 147, 0.08);
+				border-radius: 0 10px 10px 0;
+			}
+			.texto-post :global(code) {
+				padding: 0.1em 0.35em;
+				border-radius: 6px;
+				background: rgba(155, 63, 214, 0.15);
+				color: #4a1280;
+				font-size: 0.9em;
+			}
+			.texto-post :global(pre) {
+				padding: 1rem;
 				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				border: 1.5px solid #00bfe0;
+				box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+				overflow-x: auto;
 			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
+			.texto-post :global(pre code) {
+				padding: 0;
+				background: none;
+				color: inherit;
 			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
+			.texto-post :global(img) {
+				max-width: 100%;
+				height: auto;
+				border-radius: 10px;
 			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
+			.texto-post :global(hr) {
+				border: 0;
+				border-top: 2px dashed rgba(255, 20, 147, 0.5);
+				margin: 2rem 0;
 			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
+
+			@media (max-width: 720px) {
+				.conteudo {
+					padding: 1rem 0.9rem 1.5rem;
+				}
+				.texto-post {
+					font-size: 1rem;
+				}
 			}
 		</style>
 	</head>
-
 	<body>
 		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+		<main class="area-post">
+			<article class="janela-post">
+				<div class="barra-titulo">
+					<span class="rotulo">POST&gt;&gt;</span>
+					<span class="botoes" aria-hidden="true"><i></i><i></i><i></i></span>
 				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
+
+				{heroImage && (
+					<div class="capa">
+						<Image src={heroImage} alt="" width={1100} height={550} />
+					</div>
+				)}
+
+				<div class="conteudo">
+					<div class="cabecalho-post">
+						<p class="data">
 							<FormattedDate date={pubDate} />
 							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
+								<span> · atualizado em <FormattedDate date={updatedDate} /></span>
 							)}
-						</div>
+						</p>
 						<h1>{title}</h1>
-						<hr />
 					</div>
-					<slot />
+
+					<div class="texto-post">
+						<slot />
+					</div>
 				</div>
 			</article>
 		</main>
