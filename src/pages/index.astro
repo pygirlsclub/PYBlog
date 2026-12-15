@@ -8,6 +8,8 @@ import Header from '../components/Header.astro';
 import PainelPastas from '../components/PainelPastas.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import bannerPygirls from '../assets/imagens/banner-pygirls.jpg';
+import PainelLoja from '../components/PainelLoja.astro';
+
 
 const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 const quantidadeNaHome = 6;
@@ -148,12 +150,28 @@ const postsRecentes = todosOsPosts
 					grid-template-columns: 1fr;
 				}
 			}
+			.lateral {
+	position: sticky;
+	top: 5.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+@media (max-width: 900px) {
+	.lateral {
+		position: static;
+	}
+}
 		</style>
 	</head>
 	<body>
 		<Header />
 		<div class="pagina">
-			<PainelPastas />
+			<div class="lateral">
+	<PainelPastas />
+	<PainelLoja />
+</div>
 			<main>
 				<h1 class="sr-only">PYBlog</h1>
 				<div class="destaque">

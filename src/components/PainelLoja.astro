@@ -1,0 +1,141 @@
+---
+import { loja } from '../data/loja';
+
+const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<aside class="janela" aria-label="Loja de e-books">
+	<div class="barra-titulo">
+		<span class="titulo">LOJA</span>
+		<span class="botoes" aria-hidden="true"><i></i><i></i><i></i></span>
+	</div>
+
+	<a class="corpo" href={loja.endereco} target="_blank" rel="noopener noreferrer">
+		<img
+			class="icone-loja"
+			src={`${caminhoBase}/icones/loja.svg`}
+			alt=""
+			width="96"
+			height="88"
+		/>
+		<span class="texto">
+			<span class="chamada">{loja.chamada}</span>
+			<span class="botao">{loja.textoBotao}</span>
+		</span>
+	</a>
+</aside>
+
+<style>
+	.janela {
+		border-radius: 14px;
+		overflow: hidden;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+		backdrop-filter: blur(12px) saturate(160%);
+		-webkit-backdrop-filter: blur(12px) saturate(160%);
+		border: 1.5px solid rgba(255, 255, 255, 0.8);
+		box-shadow:
+			0 0 0 1px rgba(255, 20, 147, 0.35),
+			0 8px 28px rgba(0, 229, 255, 0.3);
+	}
+
+	.barra-titulo {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.5rem 0.8rem;
+		background: linear-gradient(90deg, #ff1493, #9b3fd6, #00bfe0);
+	}
+	.titulo {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		font-size: 0.8rem;
+		letter-spacing: 0.15em;
+		color: white;
+		text-shadow: 1px 1px 0 rgba(74, 18, 128, 0.6);
+	}
+	.botoes {
+		display: flex;
+		gap: 5px;
+	}
+	.botoes i {
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.85);
+		box-shadow: inset 0 -2px 0 rgba(74, 18, 128, 0.35);
+	}
+
+	.corpo {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1rem 0.8rem 1.1rem;
+		text-align: center;
+		text-decoration: none;
+		transition: background 0.2s ease;
+	}
+	.corpo:hover {
+		background: rgba(0, 229, 255, 0.18);
+	}
+
+	.icone-loja {
+		display: block;
+		image-rendering: pixelated;
+		animation: flutuar 3s ease-in-out infinite;
+		transition: transform 0.2s ease;
+	}
+	.corpo:hover .icone-loja {
+		transform: scale(1.08) rotate(-3deg);
+	}
+	@keyframes flutuar {
+		0%,
+		100% {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0 -4px;
+		}
+	}
+
+	.texto {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.chamada {
+		font-size: 0.9rem;
+		line-height: 1.35;
+		color: #2a1450;
+	}
+	.botao {
+		padding: 0.45rem 1.1rem;
+		border-radius: 999px;
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 700;
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: white;
+		background: linear-gradient(90deg, #ff1493, #00bfe0);
+		box-shadow: 0 0 14px rgba(255, 20, 147, 0.5);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.icone-loja {
+			animation: none;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.corpo {
+			flex-direction: row;
+			text-align: left;
+			gap: 1rem;
+		}
+		.texto {
+			align-items: flex-start;
+		}
+	}
+</style>
