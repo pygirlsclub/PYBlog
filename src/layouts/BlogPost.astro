@@ -161,6 +161,12 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				border-top: 2px dashed rgba(255, 20, 147, 0.5);
 				margin: 2rem 0;
 			}
+			.texto-post :global(p),
+.texto-post :global(li) {
+	text-align: justify;
+	hyphens: auto;
+	-webkit-hyphens: auto;
+}
 
 			@media (max-width: 720px) {
 				.conteudo {
