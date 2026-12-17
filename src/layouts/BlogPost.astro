@@ -80,14 +80,6 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				padding-bottom: 1rem;
 				border-bottom: 2px dashed rgba(255, 20, 147, 0.5);
 			}
-			.texto-post {
-	max-width: 72ch;
-	margin: 0 auto;
-	font-family: var(--fonte-texto);
-	font-size: 1.05rem;
-	line-height: 1.75;
-	color: var(--cor-texto);
-}
 			.cabecalho-post h1 {
 				margin: 0;
 				font-family: 'Orbitron', sans-serif;
@@ -99,13 +91,13 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			}
 
 			.texto-post {
-	max-width: 72ch;
-	margin: 0 auto;
-	font-family: var(--fonte-texto);
-	font-size: 1.05rem;
-	line-height: 1.75;
-	color: var(--cor-texto);
-}
+				max-width: 72ch;
+				margin: 0 auto;
+				font-family: var(--fonte-texto);
+				font-size: 1.05rem;
+				line-height: 1.75;
+				color: var(--cor-texto);
+			}
 
 			/* o texto vem do Markdown e é inserido pelo <slot />,
 			   por isso estas regras precisam de :global */
@@ -162,11 +154,11 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				margin: 2rem 0;
 			}
 			.texto-post :global(p),
-.texto-post :global(li) {
-	text-align: justify;
-	hyphens: auto;
-	-webkit-hyphens: auto;
-}
+			.texto-post :global(li) {
+				text-align: justify;
+				hyphens: auto;
+				-webkit-hyphens: auto;
+			}
 
 			@media (max-width: 720px) {
 				.conteudo {
@@ -210,6 +202,7 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				</div>
 			</article>
 		</main>
+		<!-- a bonequinha agora vem do Footer, que aparece em todas as páginas -->
 		<Footer />
 	</body>
 </html>

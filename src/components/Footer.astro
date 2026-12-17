@@ -1,4 +1,6 @@
 ---
+import FloatingMascot from './FloatingMascot.astro';
+
 const today = new Date();
 ---
 
@@ -46,6 +48,10 @@ const today = new Date();
 		</a>
 	</div>
 </footer>
+
+<!-- bonequinha flutuante: fica fora do <footer> para o position: fixed funcionar bem -->
+<FloatingMascot />
+
 <style>
 	footer {
 		padding: 2em 1em 6em 1em;
