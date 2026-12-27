@@ -9,6 +9,7 @@ import PainelPastas from '../components/PainelPastas.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import bannerPygirls from '../assets/imagens/banner-pygirls.jpg';
 import PainelLoja from '../components/PainelLoja.astro';
+import PainelPlaylist from '../components/PainelPlaylist.astro';
 
 
 const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -156,6 +157,7 @@ const postsRecentes = todosOsPosts
 	display: flex;
 	flex-direction: column;
 	gap: 1.25rem;
+	
 }
 
 @media (max-width: 900px) {
@@ -171,6 +173,11 @@ const postsRecentes = todosOsPosts
 			<div class="lateral">
 	<PainelPastas />
 	<PainelLoja />
+	<div class="lateral">
+	<PainelPastas />
+	<PainelLoja />
+	<PainelPlaylist />
+</div>
 </div>
 			<main>
 				<h1 class="sr-only">PYBlog</h1>

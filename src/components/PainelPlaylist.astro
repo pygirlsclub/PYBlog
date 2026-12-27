@@ -1,0 +1,412 @@
+---
+import { playlist } from '../data/musicas';
+
+const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+const caminhoIcones = `${caminhoBase}/icones`;
+
+// transforma um link do Spotify no formato que o player entende
+function paraUri(endereco: string): string {
+	const achado = endereco.match(
+		/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|playlist|album|episode)\/([A-Za-z0-9]+)/,
+	);
+	return achado ? `spotify:${achado[1]}:${achado[2]}` : '';
+}
+
+const musicas = playlist.musicas.map((musica) => ({
+	...musica,
+	uri: paraUri(musica.endereco),
+}));
+const uriInicial = musicas[0]?.uri ?? paraUri(playlist.endereco);
+const nomeInicial = musicas[0]
+	? `${musicas[0].nome} · ${musicas[0].artista}`
+	: playlist.nome;
+---
+
+<aside
+	class="janela painel-playlist"
+	aria-label="Playlist de músicas"
+	data-uri-inicial={uriInicial}
+>
+	<div class="barra-titulo">
+		<span class="titulo">PLAYLIST</span>
+		<span class="botoes" aria-hidden="true"><i></i><i></i><i></i></span>
+	</div>
+
+	<div class="corpo">
+		<div class="toca-discos" aria-hidden="true">
+			<img class="peca base" src={`${caminhoIcones}/toca-discos-base.svg`} alt="" />
+			<img class="peca disco" src={`${caminhoIcones}/toca-discos-disco.svg`} alt="" />
+			<img class="peca braco" src={`${caminhoIcones}/toca-discos-braco.svg`} alt="" />
+		</div>
+
+		<p class="agora-tocando" aria-live="polite">{nomeInicial}</p>
+
+		<button class="botao-play" type="button" aria-label="Tocar" aria-pressed="false">
+			<span class="simbolo"></span>
+		</button>
+
+		<div class="player" hidden>
+			<div class="player-spotify"></div>
+		</div>
+
+		<ul class="faixas">
+			{musicas.map((musica, posicao) => (
+				<li>
+					<button
+						class:list={['faixa', { ativa: posicao === 0 }]}
+						type="button"
+						data-uri={musica.uri}
+						data-nome={`${musica.nome} · ${musica.artista}`}
+					>
+						<img
+							class="mini-disco"
+							src={`${caminhoIcones}/toca-discos-disco.svg`}
+							alt=""
+							width="20"
+							height="20"
+						/>
+						<span class="dados">
+							<span class="nome">{musica.nome}</span>
+							<span class="artista">{musica.artista}</span>
+						</span>
+					</button>
+					<a
+						class="abrir"
+						href={musica.endereco}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={`Abrir ${musica.nome} no Spotify`}
+					>
+						↗
+					</a>
+				</li>
+			))}
+		</ul>
+
+		<a class="spotify" href={playlist.endereco} target="_blank" rel="noopener noreferrer">
+			Ouvir a playlist no Spotify
+		</a>
+
+		<p class="aviso">
+			O player do Spotify só carrega quando você aperta play. Sem login no Spotify, tocam
+			trechos de 30 segundos.
+		</p>
+	</div>
+</aside>
+
+<script>
+	const painel = document.querySelector<HTMLElement>('.painel-playlist');
+	if (painel) iniciar(painel);
+
+	function iniciar(painel: HTMLElement) {
+		const botaoPlay = painel.querySelector<HTMLButtonElement>('.botao-play')!;
+		const areaDoPlayer = painel.querySelector<HTMLElement>('.player')!;
+		const elementoDoPlayer = painel.querySelector<HTMLElement>('.player-spotify')!;
+		const textoAgoraTocando = painel.querySelector<HTMLElement>('.agora-tocando')!;
+		const botoesDeFaixa = painel.querySelectorAll<HTMLButtonElement>('.faixa');
+
+		let controlador: any = null;
+		let carregandoPlayer = false;
+		let uriEscolhida: string = painel.dataset.uriInicial ?? '';
+
+		function marcarTocando(estaTocando: boolean) {
+			painel.classList.toggle('tocando', estaTocando);
+			botaoPlay.setAttribute('aria-pressed', String(estaTocando));
+			botaoPlay.setAttribute('aria-label', estaTocando ? 'Pausar' : 'Tocar');
+		}
+
+		function carregarPlayerDoSpotify() {
+			if (carregandoPlayer) return;
+			carregandoPlayer = true;
+			areaDoPlayer.hidden = false;
+
+			// a função precisa existir antes de o script do Spotify terminar de carregar
+			(window as any).onSpotifyIframeApiReady = (apiDoSpotify: any) => {
+				apiDoSpotify.createController(
+					elementoDoPlayer,
+					{ uri: uriEscolhida, width: '100%', height: 80 },
+					(controladorCriado: any) => {
+						controlador = controladorCriado;
+						controlador.addListener('ready', () => controlador.play());
+						controlador.addListener('playback_update', (evento: any) => {
+							marcarTocando(!evento.data.isPaused);
+						});
+					},
+				);
+			};
+
+			const scriptDoSpotify = document.createElement('script');
+			scriptDoSpotify.src = 'https://open.spotify.com/embed/iframe-api/v1';
+			scriptDoSpotify.async = true;
+			document.body.appendChild(scriptDoSpotify);
+		}
+
+		botaoPlay.addEventListener('click', () => {
+			if (!controlador) {
+				carregarPlayerDoSpotify();
+			} else {
+				controlador.togglePlay();
+			}
+		});
+
+		botoesDeFaixa.forEach((botao) => {
+			botao.addEventListener('click', () => {
+				uriEscolhida = botao.dataset.uri ?? '';
+				textoAgoraTocando.textContent = botao.dataset.nome ?? '';
+				botoesDeFaixa.forEach((outro) => outro.classList.toggle('ativa', outro === botao));
+
+				if (!controlador) {
+					carregarPlayerDoSpotify();
+				} else {
+					controlador.loadUri(uriEscolhida);
+					controlador.play();
+				}
+			});
+		});
+	}
+</script>
+
+<style>
+	.janela {
+		border-radius: 14px;
+		overflow: hidden;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+		backdrop-filter: blur(12px) saturate(160%);
+		-webkit-backdrop-filter: blur(12px) saturate(160%);
+		border: 1.5px solid rgba(255, 255, 255, 0.8);
+		box-shadow:
+			0 0 0 1px rgba(255, 20, 147, 0.35),
+			0 8px 28px rgba(0, 229, 255, 0.3);
+	}
+
+	.barra-titulo {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.5rem 0.8rem;
+		background: linear-gradient(90deg, #ff1493, #9b3fd6, #00bfe0);
+	}
+	.titulo {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		font-size: 0.8rem;
+		letter-spacing: 0.15em;
+		color: white;
+		text-shadow: 1px 1px 0 rgba(74, 18, 128, 0.6);
+	}
+	.botoes {
+		display: flex;
+		gap: 5px;
+	}
+	.botoes i {
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.85);
+		box-shadow: inset 0 -2px 0 rgba(74, 18, 128, 0.35);
+	}
+
+	.corpo {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.9rem 0.8rem 1rem;
+	}
+
+	/* ---------- o toca-discos ---------- */
+	.toca-discos {
+		position: relative;
+		width: min(100%, 220px);
+		aspect-ratio: 40 / 32;
+	}
+	.peca {
+		position: absolute;
+		display: block;
+		image-rendering: pixelated;
+	}
+	.base {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.disco {
+		left: 5%;
+		top: 12.5%;
+		width: 60%;
+		aspect-ratio: 1;
+		animation: girar 2.2s linear infinite;
+		animation-play-state: paused;
+	}
+	.braco {
+		left: 57.5%;
+		top: 9.375%;
+		width: 35%;
+		aspect-ratio: 14 / 26;
+		transform-origin: 71.43% 11.54%;
+		transform: rotate(0deg);
+		transition: transform 0.9s ease;
+	}
+	.tocando .disco {
+		animation-play-state: running;
+	}
+	.tocando .braco {
+		transform: rotate(33deg);
+	}
+	@keyframes girar {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	/* ---------- texto e botão ---------- */
+	.agora-tocando {
+		margin: 0;
+		max-width: 100%;
+		text-align: center;
+		font-size: 0.85rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: #2a1450;
+		overflow-wrap: break-word;
+	}
+
+	.botao-play {
+		width: 52px;
+		height: 52px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 2px solid white;
+		border-radius: 50%;
+		cursor: pointer;
+		background: linear-gradient(135deg, #ff1493, #00bfe0);
+		box-shadow:
+			0 0 0 2px #ff1493,
+			0 0 16px rgba(0, 229, 255, 0.7);
+		transition: transform 0.2s ease;
+	}
+	.botao-play:hover {
+		transform: scale(1.08);
+	}
+	.simbolo {
+		display: block;
+		width: 18px;
+		height: 18px;
+		background: white;
+		clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+	}
+	.tocando .simbolo {
+		clip-path: polygon(
+			0 0, 32% 0, 32% 100%, 0 100%, 0 0,
+			68% 0, 100% 0, 100% 100%, 68% 100%, 68% 0
+		);
+	}
+
+	.player {
+		width: 100%;
+	}
+
+	/* ---------- lista de músicas ---------- */
+	.faixas {
+		list-style: none;
+		margin: 0.2rem 0 0;
+		padding: 0;
+		width: 100%;
+	}
+	.faixas li {
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+		margin: 0.15rem 0;
+	}
+	.faixa {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.3rem 0.4rem;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		cursor: pointer;
+		text-align: left;
+		font-family: inherit;
+		color: #4a1280;
+		transition: 0.2s ease;
+	}
+	.faixa:hover,
+	.faixa.ativa {
+		background: rgba(0, 229, 255, 0.3);
+		box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+	}
+	.mini-disco {
+		flex-shrink: 0;
+		image-rendering: pixelated;
+	}
+	.tocando .faixa.ativa .mini-disco {
+		animation: girar 1.6s linear infinite;
+	}
+	.dados {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.nome {
+		font-size: 0.85rem;
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.artista {
+		font-size: 0.72rem;
+		color: #6b4a8a;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.abrir {
+		flex-shrink: 0;
+		padding: 0.3rem 0.45rem;
+		border-radius: 6px;
+		text-decoration: none;
+		font-weight: 700;
+		color: #c2006e;
+	}
+	.abrir:hover {
+		background: rgba(255, 20, 147, 0.2);
+	}
+
+	.spotify {
+		display: block;
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		text-align: center;
+		text-decoration: none;
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 700;
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: white;
+		background: linear-gradient(90deg, #ff1493, #00bfe0);
+		box-shadow: 0 0 14px rgba(255, 20, 147, 0.5);
+	}
+
+	.aviso {
+		margin: 0;
+		text-align: center;
+		font-size: 0.7rem;
+		line-height: 1.35;
+		color: #6b4a8a;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.disco,
+		.tocando .faixa.ativa .mini-disco {
+			animation: none;
+		}
+	}
+</style>
