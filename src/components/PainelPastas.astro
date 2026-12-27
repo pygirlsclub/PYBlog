@@ -5,7 +5,7 @@ const caminhoBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 const caminhoIcones = `${caminhoBase}/icones`;
 ---
 
-<aside class="janela" aria-label="Pastas de arquivos">
+<aside class="janela painel-pastas" aria-label="Pastas de arquivos">
 	<div class="barra-titulo">
 		<span class="titulo">ARQUIVOS</span>
 		<span class="botoes" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -37,20 +37,28 @@ const caminhoIcones = `${caminhoBase}/icones`;
 					{pasta.arquivos.length === 0 ? (
 						<li class="vazia">(pasta vazia)</li>
 					) : (
-						pasta.arquivos.map((arquivo) => (
-							<li>
-								<a href={`${caminhoBase}${arquivo.endereco}`} download>
-									<img
-										class="icone-arquivo"
-										src={`${caminhoIcones}/arquivo-${arquivo.tipo ?? 'nota'}.svg`}
-										alt=""
-										width="20"
-										height="20"
-									/>
-									<span>{arquivo.nome}</span>
-								</a>
-							</li>
-						))
+						pasta.arquivos.map((arquivo) => {
+							// imagens abrem a prévia; os outros arquivos baixam direto
+							const atributos =
+								arquivo.tipo === 'foto'
+									? { 'data-previa': '', 'data-grupo': pasta.nome, 'data-nome': arquivo.nome }
+									: { download: true };
+
+							return (
+								<li>
+									<a href={`${caminhoBase}${arquivo.endereco}`} {...atributos}>
+										<img
+											class="icone-arquivo"
+											src={`${caminhoIcones}/arquivo-${arquivo.tipo ?? 'nota'}.svg`}
+											alt=""
+											width="20"
+											height="20"
+										/>
+										<span>{arquivo.nome}</span>
+									</a>
+								</li>
+							);
+						})
 					)}
 				</ul>
 			</details>
@@ -58,23 +66,132 @@ const caminhoIcones = `${caminhoBase}/icones`;
 	</div>
 </aside>
 
+<!-- janela de prévia das imagens -->
+<dialog class="previa" aria-label="Prévia da imagem">
+	<div class="cartao-previa">
+		<div class="barra-titulo">
+			<span class="titulo titulo-previa">PRÉVIA</span>
+			<button class="fechar" type="button" aria-label="Fechar prévia"></button>
+		</div>
+
+		<div class="palco">
+			<button class="seta anterior" type="button" aria-label="Imagem anterior"></button>
+			<img class="imagem-previa" alt="" />
+			<button class="seta proxima" type="button" aria-label="Próxima imagem"></button>
+		</div>
+
+		<div class="rodape-previa">
+			<span class="legenda" aria-live="polite"></span>
+			<a class="baixar" href="#" download>Baixar</a>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	const janelaPrevia = document.querySelector<HTMLDialogElement>('.previa');
+	if (janelaPrevia) iniciarPrevia(janelaPrevia);
+
+	function iniciarPrevia(janela: HTMLDialogElement) {
+		const imagem = janela.querySelector<HTMLImageElement>('.imagem-previa')!;
+		const titulo = janela.querySelector<HTMLElement>('.titulo-previa')!;
+		const legenda = janela.querySelector<HTMLElement>('.legenda')!;
+		const linkBaixar = janela.querySelector<HTMLAnchorElement>('.baixar')!;
+		const setaAnterior = janela.querySelector<HTMLButtonElement>('.anterior')!;
+		const setaProxima = janela.querySelector<HTMLButtonElement>('.proxima')!;
+
+		let imagensDoGrupo: HTMLAnchorElement[] = [];
+		let posicaoAtual = 0;
+
+		function mostrar(posicao: number) {
+			const total = imagensDoGrupo.length;
+			posicaoAtual = (posicao + total) % total;
+
+			const link = imagensDoGrupo[posicaoAtual];
+			const endereco = link.href;
+			const nomeDoArquivo = decodeURIComponent(endereco.split('/').pop() ?? 'imagem.jpg');
+			const nomeBonito = link.dataset.nome ?? nomeDoArquivo;
+
+			titulo.textContent = nomeBonito;
+			legenda.textContent = `${posicaoAtual + 1} / ${total}`;
+			imagem.classList.add('carregando');
+			imagem.alt = `Prévia: ${nomeBonito}`;
+			imagem.src = endereco;
+			linkBaixar.href = endereco;
+			linkBaixar.setAttribute('download', nomeDoArquivo);
+
+			setaAnterior.hidden = total < 2;
+			setaProxima.hidden = total < 2;
+
+			// já deixa a próxima imagem carregando para a troca ser rápida
+			if (total > 1) {
+				const proxima = imagensDoGrupo[(posicaoAtual + 1) % total];
+				new Image().src = proxima.href;
+			}
+		}
+
+		// quando a imagem termina de carregar, mostra o tamanho dela
+		imagem.addEventListener('load', () => {
+			imagem.classList.remove('carregando');
+			legenda.textContent = `${posicaoAtual + 1} / ${imagensDoGrupo.length} · ${imagem.naturalWidth}×${imagem.naturalHeight}`;
+		});
+
+		// clique em qualquer imagem da lista abre a prévia
+		document.addEventListener('click', (evento) => {
+			if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+
+			const alvo = (evento.target as HTMLElement).closest<HTMLAnchorElement>('a[data-previa]');
+			if (!alvo) return;
+			evento.preventDefault();
+
+			const grupo = alvo.dataset.grupo;
+			imagensDoGrupo = Array.from(
+				document.querySelectorAll<HTMLAnchorElement>('a[data-previa]'),
+			).filter((link) => link.dataset.grupo === grupo);
+
+			mostrar(imagensDoGrupo.indexOf(alvo));
+			janela.showModal();
+		});
+
+		setaAnterior.addEventListener('click', () => mostrar(posicaoAtual - 1));
+		setaProxima.addEventListener('click', () => mostrar(posicaoAtual + 1));
+		janela.querySelector('.fechar')!.addEventListener('click', () => janela.close());
+
+		// clicar fora da janelinha fecha
+		janela.addEventListener('click', (evento) => {
+			if (evento.target === janela) janela.close();
+		});
+
+		// setas do teclado passam as imagens (o Esc já fecha sozinho)
+		janela.addEventListener('keydown', (evento) => {
+			if (imagensDoGrupo.length < 2) return;
+			if (evento.key === 'ArrowLeft') mostrar(posicaoAtual - 1);
+			if (evento.key === 'ArrowRight') mostrar(posicaoAtual + 1);
+		});
+
+		janela.addEventListener('close', () => {
+			imagem.removeAttribute('src');
+		});
+	}
+</script>
+
 <style>
 	.janela {
-	border-radius: 14px;
-	overflow: hidden;
-	background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
-	backdrop-filter: blur(12px) saturate(160%);
-	-webkit-backdrop-filter: blur(12px) saturate(160%);
-	border: 1.5px solid rgba(255, 255, 255, 0.8);
-	box-shadow:
-		0 0 0 1px rgba(255, 20, 147, 0.35),
-		0 8px 28px rgba(0, 229, 255, 0.3);
-}
+		border-radius: 14px;
+		overflow: hidden;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+		backdrop-filter: blur(12px) saturate(160%);
+		-webkit-backdrop-filter: blur(12px) saturate(160%);
+		border: 1.5px solid rgba(255, 255, 255, 0.8);
+		box-shadow:
+			0 0 0 1px rgba(255, 20, 147, 0.35),
+			0 8px 28px rgba(0, 229, 255, 0.3);
+	}
 
 	.barra-titulo {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 0.5rem;
 		padding: 0.5rem 0.8rem;
 		background: linear-gradient(90deg, #ff1493, #9b3fd6, #00bfe0);
 	}
@@ -162,8 +279,12 @@ const caminhoIcones = `${caminhoBase}/icones`;
 	.arquivos {
 		list-style: none;
 		margin: 0.2rem 0 0.4rem 1.2rem;
-		padding: 0 0 0 0.6rem;
+		padding: 0 0.4rem 0 0.6rem;
 		border-left: 2px dashed rgba(255, 20, 147, 0.5);
+		max-height: 15rem;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: #ff1493 transparent;
 	}
 	.arquivos li {
 		margin: 0.15rem 0;
@@ -187,9 +308,144 @@ const caminhoIcones = `${caminhoBase}/icones`;
 		font-style: italic;
 	}
 
-	@media (max-width: 900px) {
-		.janela {
-			position: static;
-		}
+	/* ---------- janela de prévia ---------- */
+	.previa {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		width: min(94vw, 920px);
+		max-width: none;
+		overflow: visible;
+	}
+	.previa::backdrop {
+		background: rgba(42, 20, 80, 0.72);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+	.cartao-previa {
+		border-radius: 14px;
+		overflow: hidden;
+		background: rgba(255, 255, 255, 0.92);
+		border: 1.5px solid white;
+		box-shadow:
+			0 0 0 1px rgba(255, 20, 147, 0.5),
+			0 12px 40px rgba(0, 229, 255, 0.4);
+	}
+	.titulo-previa {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.fechar {
+		position: relative;
+		flex-shrink: 0;
+		width: 24px;
+		height: 24px;
+		border: 2px solid white;
+		border-radius: 50%;
+		cursor: pointer;
+		background: #ff1493;
+		box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+	}
+	.fechar::before,
+	.fechar::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 10px;
+		height: 2px;
+		background: white;
+	}
+	.fechar::before {
+		transform: translate(-50%, -50%) rotate(45deg);
+	}
+	.fechar::after {
+		transform: translate(-50%, -50%) rotate(-45deg);
+	}
+
+	.palco {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 220px;
+		background: #2a1450;
+	}
+	.imagem-previa {
+		display: block;
+		max-width: 100%;
+		max-height: 68vh;
+		object-fit: contain;
+		transition: opacity 0.2s ease;
+	}
+	.imagem-previa.carregando {
+		opacity: 0.35;
+	}
+
+	.seta {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border: 2px solid white;
+		border-radius: 50%;
+		cursor: pointer;
+		background: linear-gradient(135deg, #ff1493, #00bfe0);
+		box-shadow:
+			0 0 0 2px #ff1493,
+			0 0 14px rgba(0, 229, 255, 0.7);
+	}
+	.seta[hidden] {
+		display: none;
+	}
+	.seta::before {
+		content: '';
+		width: 16px;
+		height: 16px;
+		background: white;
+	}
+	.anterior {
+		left: 10px;
+	}
+	.anterior::before {
+		clip-path: polygon(85% 0, 85% 100%, 0 50%);
+	}
+	.proxima {
+		right: 10px;
+	}
+	.proxima::before {
+		clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+	}
+
+	.rodape-previa {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.7rem 1rem;
+	}
+	.legenda {
+		font-size: 0.8rem;
+		color: #4a1280;
+	}
+	.baixar {
+		padding: 0.5rem 1.3rem;
+		border-radius: 999px;
+		text-decoration: none;
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 700;
+		font-size: 0.75rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: white;
+		background: linear-gradient(90deg, #ff1493, #00bfe0);
+		box-shadow: 0 0 14px rgba(255, 20, 147, 0.5);
 	}
 </style>
